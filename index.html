@@ -58,7 +58,7 @@ header p{margin:4px 0 12px;font-size:14px;opacity:.85}
 .tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:12px;padding:4px;gap:4px;margin-bottom:14px}
 .tabs button{border:0;background:transparent;height:44px;border-radius:9px;font-weight:600;font-size:15px;color:var(--mute)}
 .tabs button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
-.now{cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 18px 16px;text-align:center;position:relative;min-height:210px;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.now{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 18px 16px;text-align:center;position:relative;min-height:210px;display:flex;flex-direction:column;justify-content:center;gap:4px}
 .now .tag{position:absolute;top:12px;left:14px;font-size:12px;color:var(--mute)}
 .now .num{position:absolute;top:12px;right:14px;font-size:12px;color:var(--mute)}
 .now .big{font-size:clamp(52px,17vw,84px);line-height:1.1;font-weight:500}
@@ -129,7 +129,7 @@ header p{margin:4px 0 12px;font-size:14px;opacity:.85}
     <div><b>Instalar en el ordenador</b><span>Se abre en su propia ventana, con icono en el escritorio y el menú Inicio.</span></div>
     <button id="instb">Instalar</button>
   </section>
-  <p class="note">Cada palabra: chino, chino otra vez, una pausa para que la repitas, y el significado en español. Los diálogos suenan primero enteros y luego frase a frase. Toca una ficha (o la tarjeta grande) para oírla una vez; en modo Examen solo se selecciona, borrosa, y suena al pulsar ▶. Activa «Continuo» si quieres que suene todo seguido. Voz sintética: en las partículas sueltas (吗, 呢, 了, 的) el tono puede sonar menos natural que dentro de una frase.</p>
+  <p class="note">Cada palabra: chino, chino otra vez, una pausa para que la repitas, y el significado en español. Los diálogos suenan primero enteros y luego frase a frase. Toca una ficha para seleccionarla y pulsa ▶ para oírla. En modo Examen el significado queda borroso hasta que suena. Activa «Continuo» si quieres que suene todo seguido. Voz sintética: en las partículas sueltas (吗, 呢, 了, 的) el tono puede sonar menos natural que dentro de una frase.</p>
 </main>
 
 <style>
@@ -269,7 +269,7 @@ function watchStop(){clearInterval(stopTimer);stopTimer=setInterval(()=>{
 function selectItem(i){au.pause();stopAt=null;loopSeg=null;$('rep').setAttribute('aria-pressed','false');showItem(i);const sg=itemSeg(i);try{au.currentTime=sg.s}catch(e){}curSeg=-1}
 function playSeg(sg){au.currentTime=sg.s;stopAt=cont?null:sg.e;curSeg=-1;if(loopSeg)loopSeg=sg;au.play().catch(()=>{});if(stopAt!=null)watchStop()}
 function step(d){
-  if(!cont){const i=Math.max(0,Math.min(T.items.length-1,curItem+d));if(exam){selectItem(i);return}showItem(i);playSeg(itemSeg(i));return}
+  if(!cont){const i=Math.max(0,Math.min(T.items.length-1,curItem+d));selectItem(i);return}
   const t=au.currentTime;let j=segAt(t);
   if(j<0){j=segs.findIndex(s=>s.s>t);j=d>0?j:j-1}else j+=d;
   if(d<0&&curSeg>=0&&t-segs[curSeg].s>1.5)j=curSeg;
@@ -279,8 +279,9 @@ function step(d){
 }
 const toTop=()=>window.scrollTo({top:0,behavior:'smooth'});
 $('play').onclick=()=>{toTop();if(!au.paused){au.pause();stopAt=null;return}if(!cont)playSeg(itemSeg(curItem));else au.play().catch(()=>{})};
-$('now').addEventListener('click',e=>{if(exam||e.target.closest('#reveal'))return;playSeg(itemSeg(curItem))});
+
 $('prev').onclick=()=>{toTop();step(-1)};$('next').onclick=()=>{toTop();step(1)};
+$('list').addEventListener('click',e=>{if(e.target.closest('li[data-i]'))toTop()});
 $('back10').onclick=()=>au.currentTime=Math.max(0,au.currentTime-10);
 $('fwd10').onclick=()=>au.currentTime=Math.min(T.dur,au.currentTime+10);
 $('rep').onclick=()=>{const j=curSeg>=0?curSeg:segAt(au.currentTime);loopSeg=loopSeg?null:(j>=0?segs[j]:null);$('rep').setAttribute('aria-pressed',!!loopSeg)};
@@ -295,8 +296,8 @@ $('units').onclick=e=>{const b=e.target.closest('button');if(!b)return;const u=+
   searching=false;document.body.classList.remove('searching');load(u,kind,0,cont&&!au.paused)};
 $('list').onclick=e=>{const li=e.target.closest('li[data-i]');if(!li)return;
   if(searching){const [u,k,i]=li.dataset.i.split(':').map((x,n)=>n===1?x:+x);searching=false;document.body.classList.remove('searching');
-    const it=D.tracks.find(t=>t.unit===u&&t.kind===k).items[i];load(u,k,it.c[0][0],true);stopAt=cont?null:it.c[0][1];if(stopAt!=null)watchStop();return}
-  const i=+li.dataset.i;if(exam&&!cont){selectItem(i);return}showItem(i);playSeg(itemSeg(i))};
+    load(u,k,D.tracks.find(t=>t.unit===u&&t.kind===k).items[i].c[0][0],false);return}
+  selectItem(+li.dataset.i)};
 
 // búsqueda en las 300 palabras
 const norm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s+/g,'');
