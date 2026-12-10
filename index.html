@@ -274,8 +274,8 @@ function step(d){
   if(j<0){j=segs.findIndex(s=>s.s>t);j=d>0?j:j-1}else j+=d;
   if(d<0&&curSeg>=0&&t-segs[curSeg].s>1.5)j=curSeg;
   j=Math.max(0,Math.min(segs.length-1,j));
-  au.currentTime=segs[j].s;curSeg=-1;if(loopSeg)loopSeg=segs[j];
-  if(au.paused)au.play().catch(()=>{});
+  au.currentTime=segs[j].s;curSeg=j;if(loopSeg)loopSeg=segs[j];
+  showItem(segs[j].i);
 }
 const toTop=()=>window.scrollTo({top:0,behavior:'smooth'});
 $('play').onclick=()=>{toTop();if(!au.paused){au.pause();stopAt=null;return}if(!cont)playSeg(itemSeg(curItem));else au.play().catch(()=>{})};
