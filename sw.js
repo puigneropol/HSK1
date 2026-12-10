@@ -1,7 +1,7 @@
 // Service worker: la app funciona sin conexión.
 // App (html, datos, iconos) se precachea; los audios se guardan al escucharlos
 // o todos de golpe con el botón «Descargar para usar sin conexión».
-const APP = 'hsk1-app-v3';
+const APP = 'hsk1-app-v4';
 const AUDIO = 'hsk1-audio-v1';
 const CORE = ['./', './index.html', './data.json', './manifest.json', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png'];
 
